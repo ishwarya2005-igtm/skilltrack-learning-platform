@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillTrack – Learning Assessment Platform</title>
+
+<style>
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --border:#e5e7eb;
+  --text:#111827;
+  --muted:#6b7280;
+  --primary:#2563eb;
+  --primary-soft:#e0e7ff;
+  --success:#16a34a;
+  --success-soft:#dcfce7;
+  --danger:#dc2626;
+  --danger-soft:#fee2e2;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+}
+
+body{
+  margin:0;
+  background:linear-gradient(180deg,#f8fafc,#eef2ff);
+  color:var(--text);
+}
+
+/* ---------- HEADER ---------- */
+header{
+  background:linear-gradient(90deg,#1e3a8a,#2563eb);
+  padding:16px 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:white;
+}
+
+header h1{
+  font-size:20px;
+}
+
+header span{
+  font-size:14px;
+  opacity:.9;
+}
+
+/* ---------- LOGIN ---------- */
+#login{
+  height:calc(100vh - 70px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.login-box{
+  background:var(--card);
+  padding:34px;
+  width:360px;
+  border-radius:16px;
+  border:1px solid var(--border);
+  box-shadow:0 20px 40px rgba(0,0,0,.08);
+}
+
+.login-box p{
+  color:var(--muted);
+  font-size:14px;
+}
+
+.login-box input,
+.login-box button{
+  width:100%;
+  padding:12px;
+  margin-top:14px;
+}
+
+.login-box button{
+  background:var(--primary);
+  color:white;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+/* ---------- APP ---------- */
+#app{
+  display:none;
+  padding:24px;
+  height:calc(100vh - 70px);
+}
+
+.layout{
+  display:grid;
+  grid-template-columns:260px 1fr 260px;
+  gap:24px;
+  height:100%;
+}
+
+/* ---------- PANELS ---------- */
+.panel{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:20px;
+}
+
+.panel h3{
+  margin-bottom:12px;
+}
+
+.stat{
+  margin-top:12px;
+  font-size:14px;
+  color:var(--muted);
+}
+
+/* ---------- CENTER ---------- */
+.workspace{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:28px;
+  display:flex;
+  flex-direction:column;
+}
+
+.workspace small{
+  color:var(--muted);
+}
+
+.question-card{
+  margin-top:22px;
+}
+
+.option{
+  border:1px solid var(--border);
+  padding:14px;
+  border-radius:12px;
+  margin-top:12px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.option:hover{
+  background:#f1f5f9;
+}
+
+.correct{
+  background:var(--success-soft);
+  border-color:var(--success);
+}
+
+.wrong{
+  background:var(--danger-soft);
+  border-color:var(--danger);
+}
+
+#feedback{
+  margin-top:16px;
+  font-size:14px;
+}
+
+#joke{
+  margin-top:14px;
+  background:#eef2ff;
+  padding:14px;
+  border-radius:12px;
+  display:none;
+}
+
+#nextBtn{
+  margin-top:22px;
+  align-self:flex-end;
+  padding:10px 20px;
+  background:var(--primary);
+  color:white;
+  border:none;
+  border-radius:10px;
+  display:none;
+  cursor:pointer;
+}
+
+/* ---------- LEARNING PATH ---------- */
+.path{
+  border:1px solid var(--border);
+  padding:14px;
+  border-radius:14px;
+  margin-top:14px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.path:hover{
+  background:var(--primary-soft);
+}
+
+.path small{
+  color:var(--muted);
+}
+
+/* ---------- FOOTER ---------- */
+footer{
+  text-align:center;
+  font-size:13px;
+  color:var(--muted);
+  margin-top:20px;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:900px){
+  .layout{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SkillTrack 🚀</h1>
+  <span>Interactive Learning & Smart Assessment</span>
+</header>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-box">
+    <h2>Welcome Back 👋</h2>
+    <p>Sign in to continue your learning journey.</p>
+    <input placeholder="Username">
+    <input type="password" placeholder="Password">
+    <button onclick="start()">Continue →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="layout">
+
+    <!-- LEFT -->
+    <div class="panel">
+      <h3>📊 Your Dashboard</h3>
+      <div class="stat">🎯 Active Module: <strong id="module">—</strong></div>
+      <div class="stat">✅ Score: <strong id="score">0</strong></div>
+      <div class="stat">🧠 Questions Attempted: <strong id="count">0</strong></div>
+    </div>
+
+    <!-- CENTER -->
+    <div class="workspace">
+      <small>📝 Read the question carefully and choose the best answer.</small>
+      <div class="question-card">
+        <h3 id="question">Select a learning path to begin</h3>
+        <div id="options"></div>
+        <div id="feedback"></div>
+        <div id="joke"></div>
+      </div>
+      <button id="nextBtn" onclick="next()">Next Question ➡️</button>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="panel">
+      <h3>🎓 Learning Paths</h3>
+
+      <div class="path" onclick="load('easy')">
+        <strong>Easy</strong><br>
+        <small>🌱 Fundamental web concepts</small>
+      </div>
+
+      <div class="path" onclick="load('medium')">
+        <strong>Medium</strong><br>
+        <small>⚙️ Responsive design & CSS</small>
+      </div>
+
+      <div class="path" onclick="load('hard')">
+        <strong>Hard</strong><br>
+        <small>🚀 JavaScript & API logic</small>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    Built for Task-3 • SkillTrack Learning Platform ✨
+  </footer>
+</div>
+
+<script>
+let score=0,total=0,i=0,current="";
+
+const data={
+ easy:[
+  {q:"HTML stands for?",a:["Hyper Text Markup Language","High Tool","Home Text"],c:0},
+  {q:"Anchor tag is used for?",a:["Links","Images","Tables"],c:0}
+ ],
+ medium:[
+  {q:"Media Queries are used for?",a:["Responsiveness","Colors","Fonts"],c:0},
+  {q:"Flexbox aligns items using?",a:["display:flex","float","grid"],c:0}
+ ],
+ hard:[
+  {q:"fetch() is used for?",a:["API calls","Styling","Routing"],c:0},
+  {q:"await works with?",a:["Promises","Loops","Arrays"],c:0}
+ ]
+};
+
+function start(){
+  login.style.display="none";
+  app.style.display="block";
+}
+
+function load(level){
+  current=level;
+  i=0;
+  module.innerText=level.toUpperCase();
+  show();
+}
+
+function show(){
+  let q=data[current][i];
+  question.innerText=q.q;
+  options.innerHTML="";
+  feedback.innerText="";
+  joke.style.display="none";
+  nextBtn.style.display="none";
+
+  q.a.forEach((op,idx)=>{
+    let d=document.createElement("div");
+    d.className="option";
+    d.innerText=op;
+    d.onclick=()=>check(idx,q.c);
+    options.appendChild(d);
+  });
+}
+
+function check(sel,ans){
+  let ops=document.querySelectorAll(".option");
+  ops.forEach(o=>o.style.pointerEvents="none");
+  total++;
+  if(sel===ans){
+    ops[sel].classList.add("correct");
+    score++;
+    feedback.innerText="✅ Correct! Well done.";
+  }else{
+    ops[sel].classList.add("wrong");
+    ops[ans].classList.add("correct");
+    feedback.innerText="❌ Incorrect. The highlighted option is correct.";
+  }
+  update();
+  loadJoke();
+  nextBtn.style.display="block";
+}
+
+function next(){
+  i++;
+  if(i<data[current].length){
+    show();
+  }else{
+    question.innerText="🎉 Module completed successfully!";
+    options.innerHTML="";
+    nextBtn.style.display="none";
+  }
+}
+
+function update(){
+  score.innerText=score;
+  count.innerText=total;
+}
+
+function loadJoke(){
+  joke.style.display="block";
+  joke.innerText="😄 Loading a quick fun break...";
+  fetch("https://official-joke-api.appspot.com/random_joke")
+    .then(r=>r.json())
+    .then(j=>joke.innerText=j.setup+" 😂 "+j.punchline);
+}
+</script>
+
+</body>
+</html>
